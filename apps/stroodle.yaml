@@ -14,7 +14,4 @@ spec:
     repoURL: https://github.com/uragandevs/deployments.git
     targetRevision: main
     path: stroodle
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
+  syncPolicy: {}
