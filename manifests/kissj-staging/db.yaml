@@ -17,11 +17,29 @@ spec:
   postgresql:
     parameters:
       timezone: "Europe/Prague"
+  replica:
+    self: hprod01
+    primary: hprod01
+    source: waw01
+  externalClusters:
+    - name: hprod01
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: kissj-backup-s3
+          serverName: kissj-staging
+    - name: waw01
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: waw01-archive
+          serverName: kissj-postgres
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
       parameters:
         barmanObjectName: kissj-backup-s3
+        serverName: kissj-staging
 ---
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
@@ -34,6 +52,25 @@ spec:
   retentionPolicy: "14d"
   configuration:
     destinationPath: s3://kissj-db-backup/staging/hprod01
+    endpointURL: https://s3.eu-central-1.amazonaws.com
+    s3Credentials:
+      accessKeyId:
+        name: aws-credentials
+        key: accesskey
+      secretAccessKey:
+        name: aws-credentials
+        key: secretkey
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: waw01-archive
+  namespace: kissj-staging
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false
+spec:
+  configuration:
+    destinationPath: s3://kissj-db-backup/staging/waw01
     endpointURL: https://s3.eu-central-1.amazonaws.com
     s3Credentials:
       accessKeyId:
